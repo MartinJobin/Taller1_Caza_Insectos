@@ -10,6 +10,7 @@ import { RegisterScreen } from '../src/screens/RegisterScreen';
 import { HomeScreen } from '../src/screens/HomeScreen/HomeScreen';
 import { ScoreScreen } from '../src/screens/ScoreScreen';
 import GameScreen from '../src/screens/GameScreen';
+import ProfileScreen from '../src/screens/ProfileScreen';
 
 const Stack = createStackNavigator();
 
@@ -47,30 +48,56 @@ export const StackNavigator = () => {
 
   return (
     <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Navigator >
         {isAuth ? (
           // USUARIO AUTENTICADO
-          <>
-            <Stack.Screen 
-              name="HomeScreen" 
-              component={HomeScreen}
-              options={{ headerShown: false, title: '🏠 Inicio' }}
-            />
-            <Stack.Screen 
-              name="GameScreen" 
-              component={GameScreen}
-              options={{ 
-                headerShown: true, 
-                title: '🎮 Caza Insectos',
-                headerBackTitle: 'Volver'
-              }}
-            />
-            <Stack.Screen 
-              name="ScoreScreen" 
-              component={ScoreScreen}
-              options={{ headerShown: true, title: '🏆 Puntajes' }}
-            />
-          </>
+      <>
+  <Stack.Screen 
+    name="HomeScreen" 
+    component={HomeScreen}
+    options={({ navigation }) => ({
+      headerShown: true,
+      title: '🕷️ Caza Insectos',
+      headerRight: () => (
+        <Text
+          style={{ marginRight: 15, fontSize: 16 }}
+          onPress={() => navigation.navigate('ProfileScreen')}
+        >
+          👤 Perfil
+        </Text>
+      ),
+    })}
+  />
+
+  <Stack.Screen 
+    name="GameScreen" 
+    component={GameScreen}
+    options={{ 
+      headerShown: true, 
+      title: '🎮 Caza Insectos',
+      headerBackTitle: 'Volver',
+    }}
+  />
+
+  <Stack.Screen 
+    name="ScoreScreen" 
+    component={ScoreScreen}
+    options={{ 
+      headerShown: true, 
+      title: '🏆 Puntajes',
+    }}
+  />
+
+  <Stack.Screen
+    name="ProfileScreen"
+    component={ProfileScreen}
+    options={{ 
+      headerShown: true,
+      title: '👤 Mi Perfil',
+    }}
+  />
+</>
+          
         ) : (
           // USUARIO NO AUTENTICADO
           <>

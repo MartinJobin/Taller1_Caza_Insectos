@@ -2,9 +2,8 @@
 import { initializeApp } from "firebase/app";
 import { initializeAuth, getReactNativePersistence } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
+import { getStorage } from 'firebase/storage';
 import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage';
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -18,8 +17,14 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const cazaInsectos = initializeApp(firebaseConfig);
-// Initialize Firebase Authentication and get a reference to the service
-//export const auth = getAuth(firebase);
+
+// Initialize Firebase Authentication
 export const auth = initializeAuth(cazaInsectos, {
   persistence: getReactNativePersistence(ReactNativeAsyncStorage)
 });
+
+// Initialize Firebase Firestore
+export const db = getFirestore(cazaInsectos);
+
+// Initialize Firebase Storage
+export const storage = getStorage(cazaInsectos);

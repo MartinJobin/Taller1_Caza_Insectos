@@ -1,19 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
-  ScrollView,
-  Dimensions,
-  Animated,
-  Easing
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView,Dimensions,Animated,Easing} from 'react-native';
 import { Button, Snackbar, TextInput, ActivityIndicator } from 'react-native-paper';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../../config/firebaseConfig';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
+import { updateUserProfile } from '../services/firebaseService';
 
 const { width, height } = Dimensions.get('window');
 
@@ -57,7 +49,6 @@ export const LoginScreen = () => {
   const [insectAnim2] = useState(new Animated.Value(0));
 
   useEffect(() => {
-   
     Animated.parallel([
       Animated.timing(titleAnim, {
         toValue: 1,
@@ -93,7 +84,11 @@ export const LoginScreen = () => {
 
   const handleLoginUser = async () => {
     if (!formLogin.email || !formLogin.password) {
-      setShowMessage({ visible: true, message: '¡Completa todos los campos!', color: '#ff6b6b' });
+      setShowMessage({ 
+        visible: true, 
+        message: '¡Completa todos los campos!', 
+        color: '#ff6b6b' 
+      });
       return;
     }
 
@@ -101,20 +96,40 @@ export const LoginScreen = () => {
     
     try {
       await signInWithEmailAndPassword(auth, formLogin.email, formLogin.password);
-      setShowMessage({ visible: true, message: '🎮 ¡Acceso concedido!', color: '#4cd137' });
+      
+   
+      await updateUserProfile({ lastLogin: new Date() });
+      
+      setShowMessage({ 
+        visible: true, 
+        message: '🎮 ¡Acceso concedido!', 
+        color: '#4cd137' 
+      });
+      
+    
+      setTimeout(() => {
+        navigation.navigate('HomeScreen');
+      }, 1500);
+      
     } catch (ex: any) {
       console.log(ex);
       let errorMessage = 'Error al iniciar sesión';
       
       if (ex.code === 'auth/user-not-found') {
-        errorMessage = 'Usuario no encontrado';
+        errorMessage = '❌ Usuario no encontrado';
       } else if (ex.code === 'auth/wrong-password') {
-        errorMessage = 'Contraseña incorrecta';
+        errorMessage = '❌ Contraseña incorrecta';
       } else if (ex.code === 'auth/invalid-email') {
-        errorMessage = 'Email inválido';
+        errorMessage = '❌ Email inválido';
+      } else if (ex.code === 'auth/too-many-requests') {
+        errorMessage = '⏳ Demasiados intentos. Intenta más tarde';
       }
       
-      setShowMessage({ visible: true, message: `❌ ${errorMessage}`, color: '#ff6b6b' });
+      setShowMessage({ 
+        visible: true, 
+        message: errorMessage, 
+        color: '#ff6b6b' 
+      });
     } finally {
       setLoading(false);
     }
@@ -129,14 +144,14 @@ export const LoginScreen = () => {
       contentContainerStyle={styles.container}
       showsVerticalScrollIndicator={false}
     >
-
+ 
       <View style={styles.backgroundPattern}>
         <View style={[styles.patternCircle, styles.circle1]} />
         <View style={[styles.patternCircle, styles.circle2]} />
         <View style={[styles.patternCircle, styles.circle3]} />
       </View>
 
-    
+  
       <Animated.Text 
         style={[
           styles.floatingInsect,
@@ -173,7 +188,6 @@ export const LoginScreen = () => {
         🐞
       </Animated.Text>
 
-      {/* Header */}
       <Animated.View 
         style={[
           styles.header,
@@ -193,7 +207,7 @@ export const LoginScreen = () => {
         <View style={styles.titleUnderline} />
       </Animated.View>
 
-      {/* Tarjeta de login */}
+    
       <Animated.View 
         style={[
           styles.loginCard,
@@ -208,12 +222,13 @@ export const LoginScreen = () => {
           }
         ]}
       >
-     
+      
         <View style={styles.cardHeader}>
           <Text style={styles.cardIcon}>🎯</Text>
           <Text style={styles.cardTitle}>ACCESO AL JUEGO</Text>
         </View>
 
+      
         <View style={styles.inputContainer}>
           <Text style={styles.inputIcon}>📧</Text>
           <TextInput
@@ -265,7 +280,7 @@ export const LoginScreen = () => {
           />
         </View>
 
-    
+      
         <TouchableOpacity
           style={styles.loginButton}
           onPress={handleLoginUser}
@@ -282,7 +297,7 @@ export const LoginScreen = () => {
           )}
         </TouchableOpacity>
 
-  
+   
         <View style={styles.divider}>
           <View style={styles.dividerLine} />
           <Text style={styles.dividerText}>¿NUEVO EN EL JUEGO?</Text>
@@ -301,14 +316,14 @@ export const LoginScreen = () => {
           </View>
         </TouchableOpacity>
 
-     
+   
         <View style={styles.infoBox}>
           <Text style={styles.infoIcon}>🛡️</Text>
           <Text style={styles.infoText}>Tus datos están protegidos</Text>
         </View>
       </Animated.View>
 
-   
+  
       <View style={styles.footer}>
         <Text style={styles.footerText}>
           ⚔️ DESAFÍA TUS REFLEJOS ⚔️

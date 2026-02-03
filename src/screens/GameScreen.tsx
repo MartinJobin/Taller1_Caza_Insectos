@@ -1,17 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { 
-  View, 
-  TouchableOpacity, 
-  Text, 
-  StyleSheet,
-  Alert,
-  Vibration,
-  Dimensions,
-  SafeAreaView,
-  BackHandler 
-} from 'react-native';
+import { View,  TouchableOpacity,  Text,  StyleSheet, Alert, Vibration, Dimensions, SafeAreaView, BackHandler } from 'react-native';
 import { Audio } from 'expo-av';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { saveScore, getUserProfile, incrementGamesPlayed } from '../services/firebaseService';
+import { auth } from '../../config/firebaseConfig';
+
+
 
 const { width, height } = Dimensions.get('window');
 
@@ -26,25 +20,25 @@ interface Insect {
 const GameScreen = () => {
   const navigation = useNavigation();
   
-  // Estados
+
   const [insects, setInsects] = useState<Insect[]>([]);
   
-  // Referencias para sonidos
+
   const backgroundSound = useRef<Audio.Sound | null>(null);
   const squashSound = useRef<Audio.Sound | null>(null);
   
-  // Estados del juego
+
   const [score, setScore] = useState(0);
   const [gameTime, setGameTime] = useState(60);
   const [gameActive, setGameActive] = useState(true);
   const [insectsSquashed, setInsectsSquashed] = useState(0);
 
-  // ==================== CONTROL DE SONIDOS ====================
+
   useFocusEffect(
     React.useCallback(() => {
       console.log('🎮 Juego iniciado - Activando sonidos');
       initializeSounds();
-      generateInitialInsects(); // Generar insectos iniciales
+      generateInitialInsects(); 
       
       return () => {
         console.log('🎮 Juego terminado - Deteniendo sonidos');
@@ -54,7 +48,7 @@ const GameScreen = () => {
   );
 
   useEffect(() => {
-    // Temporizador del juego
+
     if (gameActive && gameTime > 0) {
       const timer = setInterval(() => {
         setGameTime(prev => {
@@ -81,7 +75,6 @@ const GameScreen = () => {
   }, [gameActive, gameTime]);
 
   const getSafePosition = () => {
-  
     const minX = 20;                     
     const maxX = width - 80;            
     const minY = 120;                   
@@ -114,7 +107,7 @@ const GameScreen = () => {
     try {
       console.log('🎵 Cargando sonidos del juego...');
       
-      // Configurar audio
+ 
       await Audio.setAudioModeAsync({
         allowsRecordingIOS: false,
         playsInSilentModeIOS: true,
@@ -177,30 +170,25 @@ const GameScreen = () => {
     }
   };
 
-
   const handleInsectPress = async (insectId: number) => {
     if (!gameActive) return;
     
     try {
-  
       if (squashSound.current) {
         await squashSound.current.replayAsync();
       }
 
-  
       Vibration.vibrate(25);
 
-  
       setInsects(prev => 
         prev.map(insect => 
           insect.id === insectId ? { ...insect, alive: false } : insect
         )
       );
       
-      // Sumar puntos y contador
+
       setScore(prev => prev + 10);
       setInsectsSquashed(prev => prev + 1);
-
 
       setTimeout(() => {
         const safePos = getSafePosition();
@@ -218,7 +206,6 @@ const GameScreen = () => {
       console.error('Error al aplastar insecto:', error);
     }
   };
-
 
   const handleEndGame = () => {
     if (gameActive) {
@@ -239,19 +226,82 @@ const GameScreen = () => {
     }
   };
 
-
-  const endGame = () => {
+  const endGame = async () => {
     setGameActive(false);
     stopAllSounds();
-  };
+    
+  
+    const user = auth.currentUser;
+    if (user) {
+      try {
+        const userProfile = await getUserProfile(user.uid);
+        
+     
+        await saveScore(
+          score, 
+          userProfile?.nick || user.email?.split('@')[0] || 'Usuario',
+          userProfile?.avatarUrl || ''
+        );
+        
+   
+        await incrementGamesPlayed();
+        
+        Alert.alert(
+          '¡Tiempo Terminado!',
+          `🎯 Puntuación final: ${score} puntos\n🏆 Puntuación guardada en el ranking`,
+          [
+            {
+              text: 'Ver Ranking',
+          
+            },
+            {
+              text: 'Jugar Otra Vez',
+              onPress: restartGame,
+            },
+          ]
+        );
+        
+      } catch (error) {
+        console.error('Error al guardar puntuación:', error);
+        Alert.alert(
+          '¡Tiempo Terminado!',
+          `🎯 Puntuación final: ${score} puntos\n⚠️ Error al guardar la puntuación`,
+          [
+            {
+              text: 'Volver al Inicio',
+              onPress: goToHome,
+            },
+            {
+              text: 'Jugar Otra Vez',
+              onPress: restartGame,
+            },
+          ]
+        );
+      }
+    } else {
 
+      Alert.alert(
+        '¡Tiempo Terminado!',
+        `🎯 Puntuación final: ${score} puntos\n🔐 Inicia sesión para guardar tu puntuación`,
+        [
+          {
+            text: 'Volver al Inicio',
+            onPress: goToHome,
+          },
+          {
+            text: 'Jugar Otra Vez',
+            onPress: restartGame,
+          },
+        ]
+      );
+    }
+  };
 
   const goToHome = () => {
     stopAllSounds();
     cleanupSounds();
     navigation.goBack();
   };
-
 
   const restartGame = () => {
     generateInitialInsects();
@@ -260,13 +310,11 @@ const GameScreen = () => {
     setGameActive(true);
     setInsectsSquashed(0);
     
-    
     if (backgroundSound.current) {
       backgroundSound.current.playAsync();
     }
   };
 
- 
   const getInsectEmoji = (type: string) => {
     switch(type) {
       case 'mosquito': return '🦟';
@@ -276,7 +324,6 @@ const GameScreen = () => {
     }
   };
 
-  
   const getInsectColor = (type: string) => {
     switch(type) {
       case 'mosquito': return '#FF5252';
@@ -288,7 +335,7 @@ const GameScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* ENCABEZADO */}
+  
       <View style={styles.header}>
         <Text style={styles.title}>🎯 CAZA INSECTOS</Text>
         
@@ -310,7 +357,7 @@ const GameScreen = () => {
         </View>
       </View>
 
-      {/* ÁREA DE JUEGO */}
+ 
       <View style={styles.gameArea}>
         {insects.filter(insect => insect.alive).map(insect => (
           <TouchableOpacity
@@ -331,7 +378,6 @@ const GameScreen = () => {
           </TouchableOpacity>
         ))}
         
-    
         <TouchableOpacity
           style={styles.endButton}
           onPress={handleEndGame}
@@ -339,7 +385,7 @@ const GameScreen = () => {
           <Text style={styles.endButtonText}>⏹️ TERMINAR JUEGO</Text>
         </TouchableOpacity>
         
-        {/* GAME OVER */}
+  
         {!gameActive && (
           <View style={styles.gameOverOverlay}>
             <View style={styles.gameOverCard}>
@@ -448,7 +494,6 @@ const styles = StyleSheet.create({
   insectEmoji: {
     fontSize: 32,
   },
-
   endButton: {
     position: 'absolute',
     bottom: 30,
@@ -469,7 +514,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
   },
-
   gameOverOverlay: {
     position: 'absolute',
     top: 0,

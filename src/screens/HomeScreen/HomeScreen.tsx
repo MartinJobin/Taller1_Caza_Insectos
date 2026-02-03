@@ -1,16 +1,6 @@
 // src/screens/HomeScreen/HomeScreen.tsx
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  Alert,
-  Animated,
-  Easing,
-  ActivityIndicator
-} from 'react-native';
+import {View,Text,StyleSheet,TouchableOpacity,ScrollView,Alert,Animated,Easing,ActivityIndicator} from 'react-native';
 import { Card, Title, Paragraph } from 'react-native-paper';
 import { auth } from '../../../config/firebaseConfig';
 import { getHighScores, ScoreData } from '../../services/firebaseService';
@@ -36,22 +26,21 @@ export const HomeScreen = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [logoutLoading, setLogoutLoading] = useState<boolean>(false);
   
-  // Animaciones
+
   const [titleAnim] = useState(new Animated.Value(0));
   const [statsAnim] = useState(new Animated.Value(0));
   const [buttonAnim] = useState(new Animated.Value(0));
 
   useEffect(() => {
-    // Obtener usuario actual
+   
     const user = auth.currentUser;
     if (user) {
       setUserEmail(user.email || '');
     }
-    
-    // Cargar mejores puntuaciones
+   
     loadHighScores();
     
-    // Iniciar animaciones
+ 
     Animated.sequence([
       Animated.timing(titleAnim, {
         toValue: 1,
@@ -81,7 +70,7 @@ export const HomeScreen = () => {
       const scores = await getHighScores();
       setHighScores(scores);
       
-      // Buscar la mejor puntuación del usuario actual
+      
       const user = auth.currentUser;
       if (user && user.email) {
         const userScore = scores.find(score => score.email === user.email);
@@ -199,7 +188,7 @@ Tienes 60 segundos por partida.
       style={styles.container}
       showsVerticalScrollIndicator={false}
     >
-      {/* BIENVENIDA */}
+   
       <Animated.View 
         style={[
           styles.header,
@@ -243,7 +232,7 @@ Tienes 60 segundos por partida.
         )}
       </Animated.View>
 
-      {/*ESTADÍSTICAS */}
+    
       <Animated.View
         style={[
           styles.statsWrapper,
@@ -281,7 +270,7 @@ Tienes 60 segundos por partida.
         </Card>
       </Animated.View>
 
-      {/* BOTÓN PRINCIPAL DE JUGAR */}
+     
       <Animated.View
         style={[
           styles.buttonWrapper,
@@ -311,7 +300,7 @@ Tienes 60 segundos por partida.
         </TouchableOpacity>
       </Animated.View>
 
-      {/* BOTONES SECUNDARIOS */}
+    
       <View style={styles.quickActions}>
         <TouchableOpacity 
           style={styles.quickButton}
@@ -341,7 +330,7 @@ Tienes 60 segundos por partida.
         </TouchableOpacity>
       </View>
 
-      {/* INSTRUCCIONES */}
+   
       <Card style={styles.instructionsCard}>
         <Card.Content>
           <View style={styles.cardHeader}>
@@ -379,7 +368,7 @@ Tienes 60 segundos por partida.
         </Card.Content>
       </Card>
 
-      {/* TABLA DE MEJORES PUNTUACIONES */}
+ 
       {highScores.length > 0 && (
         <Card style={styles.scoresCard}>
           <Card.Content>
@@ -423,6 +412,14 @@ Tienes 60 segundos por partida.
               <Text style={styles.seeAllText}>Ver todas las puntuaciones</Text>
               <Text style={styles.seeAllIcon}>➡️</Text>
             </TouchableOpacity>
+            <TouchableOpacity
+                style={{ marginTop: 15, padding: 12, backgroundColor: '#34C759', borderRadius: 10 }}
+                onPress={() => navigation.navigate('ProfileScreen' as never)}
+>
+  <Text style={{ color: '#fff', textAlign: 'center', fontWeight: 'bold' }}>
+    👤 Ver mi perfil
+  </Text>
+</TouchableOpacity>
           </Card.Content>
         </Card>
       )}
